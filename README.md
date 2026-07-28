@@ -51,6 +51,8 @@ python -m http.server 8000 --directory binary-converter
 .
 ├── CLAUDE.md              # 프로젝트 전체 규칙 (AI 작업 지침)
 ├── 01_교육과정/            # 2022 개정 교육과정 정보과 성취기준
+│   ├── [별책3] 중학교 교육과정.pdf
+│   ├── [별책4] 고등학교 교육과정.pdf
 │   ├── 중학교 교육과정 성취기준.md
 │   └── 고등학교 교육과정성취기준.md
 └── binary-converter/
@@ -70,8 +72,8 @@ python -m http.server 8000 --directory binary-converter
 - 교육부 고시 제2022-33호 [별책 3] 「중학교 교육과정」
 - 교육부 고시 제2022-33호 [별책 4] 「고등학교 교육과정」
 
-원본 PDF는 용량이 커서 저장소에 포함하지 않았습니다.
-[국가교육과정정보센터(NCIC)](https://ncic.re.kr) 에서 받아 `01_교육과정/` 에 두면 됩니다.
+원본 PDF도 `01_교육과정/` 에 함께 담았습니다.
+같은 문서를 [국가교육과정정보센터(NCIC)](https://ncic.re.kr) 에서도 받을 수 있습니다.
 
 ## 라이선스
 
