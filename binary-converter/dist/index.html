@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2진수와 부울 대수 학습실 | 고등학교 정보</title>
+<!-- 탭 아이콘도 파일 안에 직접 넣어 외부 요청이 생기지 않게 한다(오프라인 대응) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Ctext x='16' y='23' font-size='17' font-family='monospace' font-weight='bold' text-anchor='middle' fill='white'%3E01%3C/text%3E%3C/svg%3E">
+<style>
+  /* ===== 교실 TV·전자칠판에서도 잘 보이도록 글씨와 버튼을 크게 ===== */
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --ink: #14213d;
+    --sub: #4a5568;
+    --line: #d7dfea;
+    --blue: #1d4ed8;
+    --blue-dark: #1e3a8a;
+    --blue-soft: #e8eefb;
+    --green: #047857;
+    --green-bg: #d1fae5;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+    --yellow-bg: #fef3c7;
+    --yellow-line: #f59e0b;
+    --purple: #6d28d9;
+    --purple-bg: #ede9fe;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 16px 64px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "맑은 고딕", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", sans-serif;
+    font-size: 20px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; }
+
+  header h1 { font-size: 40px; margin: 0 0 4px; letter-spacing: -1px; }
+  header p.sub { font-size: 20px; color: var(--sub); margin: 0 0 18px; }
+
+  /* ----- 탭 ----- */
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 4px solid var(--blue);
+    margin-bottom: 22px;
+  }
+  nav.tabs button {
+    font-family: inherit;
+    font-size: 21px;
+    font-weight: bold;
+    padding: 14px 20px;
+    min-height: 58px;
+    border: 3px solid var(--line);
+    border-bottom: none;
+    border-radius: 14px 14px 0 0;
+    background: #e9eef5;
+    color: var(--sub);
+    cursor: pointer;
+  }
+  nav.tabs button:hover { background: #dde5ef; color: var(--ink); }
+  nav.tabs button[aria-selected="true"] {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  nav.tabs button:focus-visible { outline: 4px solid var(--yellow-line); outline-offset: 2px; }
+
+  [role="tabpanel"][hidden] { display: none; }
+
+  section.card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 24px 26px 28px;
+    margin-bottom: 22px;
+  }
+  section.card h2 {
+    font-size: 28px;
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 4px solid var(--blue);
+    display: inline-block;
+  }
+  section.card h3 { font-size: 23px; margin: 22px 0 10px; }
+  p.lead { font-size: 20px; color: var(--sub); margin: 0 0 14px; }
+
+  /* ----- 공통 입력/버튼 ----- */
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  label.big { font-size: 22px; font-weight: bold; }
+  input[type="number"], input[type="text"] {
+    font-size: 28px;
+    padding: 10px 14px;
+    width: 180px;
+    border: 3px solid var(--line);
+    border-radius: 12px;
+    font-family: inherit;
+    text-align: center;
+  }
+  input:focus { outline: 4px solid #93c5fd; border-color: var(--blue); }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+
+  button {
+    font-family: inherit;
+    font-size: 21px;
+    font-weight: bold;
+    padding: 12px 22px;
+    min-height: 56px;
+    border: none;
+    border-radius: 12px;
+    background: var(--blue);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:hover { background: var(--blue-dark); }
+  button:focus-visible { outline: 4px solid var(--yellow-line); outline-offset: 2px; }
+  button.ghost { background: #eef2f7; color: var(--ink); border: 3px solid var(--line); }
+  button.ghost:hover { background: #e2e8f0; }
+  button.ghost[aria-pressed="true"] { background: var(--purple); color: #fff; border-color: var(--purple); }
+  button.small { font-size: 18px; padding: 9px 16px; min-height: 46px; }
+
+  .hint-line { font-size: 17px; color: var(--sub); margin-top: 8px; }
+  .msg {
+    margin-top: 14px; font-size: 21px; font-weight: bold;
+    padding: 11px 15px; border-radius: 10px; display: none;
+  }
+  .msg.show { display: block; }
+  .msg.error { background: var(--red-bg); color: var(--red); }
+
+  /* ----- 표 ----- */
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 22px; }
+  th, td { border: 2px solid var(--line); padding: 10px 8px; text-align: center; }
+  th { background: var(--blue-soft); font-size: 20px; }
+  td.formula { font-weight: bold; letter-spacing: 1px; }
+  td.remainder { background: var(--yellow-bg); font-weight: bold; font-size: 28px; color: #92400e; }
+  tbody tr.anim { opacity: 0; transform: translateY(-8px); }
+  tbody tr.anim.appear { opacity: 1; transform: none; transition: opacity .35s ease, transform .35s ease; }
+
+  .read-guide {
+    margin-top: 14px; font-size: 21px; background: var(--yellow-bg);
+    border-left: 10px solid var(--yellow-line); padding: 11px 16px;
+    border-radius: 8px; display: none;
+  }
+  .read-guide.show { display: block; }
+  .answer-box { margin-top: 18px; text-align: center; display: none; }
+  .answer-box.show { display: block; }
+  .answer-box .label { font-size: 20px; color: var(--sub); }
+  .answer-box .value {
+    font-size: 52px; font-weight: bold; color: var(--blue);
+    letter-spacing: 6px; word-break: break-all;
+  }
+  .answer-box .value .sub2 { font-size: 24px; letter-spacing: 0; color: var(--sub); }
+  .check-box {
+    margin-top: 16px; background: #f0f9ff; border: 2px dashed #7dd3fc;
+    border-radius: 12px; padding: 12px 16px; font-size: 20px; display: none;
+  }
+  .check-box.show { display: block; }
+  .check-box b { color: var(--blue-dark); }
+
+  /* ----- 비트 판(8비트) ----- */
+  .bitboard { margin-top: 10px; overflow-x: auto; }
+  .bitgrid {
+    display: grid;
+    grid-template-columns: 92px repeat(8, minmax(52px, 1fr)) 150px;
+    gap: 6px;
+    align-items: center;
+    min-width: 700px;
+  }
+  .bitgrid .cap { font-size: 16px; color: var(--sub); text-align: center; font-weight: bold; }
+  .bitgrid .rowlabel { font-size: 24px; font-weight: bold; text-align: right; padding-right: 8px; }
+  .bitgrid .rowval { font-size: 20px; font-weight: bold; color: var(--blue-dark); padding-left: 8px; }
+  .bitcell {
+    font-family: Consolas, "D2Coding", monospace;
+    font-size: 30px; font-weight: bold;
+    height: 62px; min-height: 62px;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid var(--line); border-radius: 10px;
+    background: #f8fafc; color: #94a3b8; padding: 0;
+  }
+  button.bitcell { cursor: pointer; }
+  button.bitcell:hover { border-color: var(--blue); }
+  .bitcell.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .bitcell.res { background: #f1f5f9; color: #64748b; }
+  .bitcell.res.on { background: var(--green); border-color: var(--green); color: #fff; }
+  .bitcell.changed { box-shadow: 0 0 0 5px var(--yellow-line); }
+  .bitcell.lost { background: var(--red-bg); border-color: var(--red); color: var(--red); text-decoration: line-through; }
+  .divider-line { grid-column: 1 / -1; border-top: 3px dashed var(--line); margin: 4px 0; }
+
+  .oplist { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .summary-box {
+    margin-top: 16px; background: var(--purple-bg); border-left: 10px solid var(--purple);
+    border-radius: 10px; padding: 14px 18px; font-size: 21px;
+  }
+  .summary-box .big-eq {
+    font-family: Consolas, "D2Coding", monospace;
+    font-size: 24px; font-weight: bold; color: var(--purple); word-break: break-all;
+  }
+  .note-box {
+    margin-top: 12px; background: var(--yellow-bg); border-left: 10px solid var(--yellow-line);
+    border-radius: 8px; padding: 11px 16px; font-size: 19px; display: none;
+  }
+  .note-box.show { display: block; }
+
+  td.ok-cell { background: var(--green-bg); color: var(--green); font-weight: bold; }
+  td.no-cell { background: var(--red-bg); color: var(--red); font-weight: bold; }
+  td.mono, th.mono { font-family: Consolas, "D2Coding", monospace; letter-spacing: 1px; }
+
+  /* ----- 연습문제 ----- */
+  .quiz-item {
+    border: 2px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; margin-bottom: 14px; background: #fbfcfe;
+  }
+  .quiz-q { font-size: 24px; font-weight: bold; margin-bottom: 10px; }
+  .quiz-item input[type="text"] { width: 240px; font-size: 26px; }
+  .quiz-feedback {
+    margin-top: 10px; font-size: 20px; font-weight: bold;
+    padding: 9px 13px; border-radius: 10px; display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: var(--green-bg); color: var(--green); }
+  .quiz-feedback.no { background: var(--red-bg); color: var(--red); }
+  .quiz-feedback.hint { background: var(--yellow-bg); color: #92400e; }
+  .score { font-size: 24px; font-weight: bold; margin-top: 6px; }
+
+  /* ----- 교육과정 탭 ----- */
+  .std {
+    border: 2px solid var(--line); border-left: 10px solid var(--blue);
+    border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; background: #fbfcfe;
+  }
+  .std .code {
+    display: inline-block; background: var(--blue); color: #fff;
+    font-size: 18px; font-weight: bold; padding: 3px 12px;
+    border-radius: 20px; margin-bottom: 8px;
+  }
+  .std .code.mid { background: var(--green); }
+  .std .text { font-size: 20px; }
+  .std .link {
+    margin-top: 10px; font-size: 18px; color: var(--sub);
+    border-top: 2px dashed var(--line); padding-top: 8px;
+  }
+  .std .link b { color: var(--blue-dark); }
+  blockquote.src {
+    margin: 10px 0; padding: 12px 16px; background: #f1f5f9;
+    border-left: 8px solid #94a3b8; border-radius: 8px;
+    font-size: 18px; color: #334155;
+  }
+  ul.plain { font-size: 20px; padding-left: 26px; }
+  ul.plain li { margin-bottom: 8px; }
+  .tag {
+    display: inline-block; background: var(--purple-bg); color: var(--purple);
+    font-size: 17px; font-weight: bold; padding: 3px 12px;
+    border-radius: 20px; margin: 0 6px 6px 0;
+  }
+  footer.note { font-size: 16px; color: var(--sub); text-align: center; margin-top: 26px; }
+
+  @media (max-width: 640px) {
+    header h1 { font-size: 28px; }
+    .answer-box .value { font-size: 38px; }
+    table { font-size: 18px; }
+    nav.tabs button { font-size: 18px; padding: 11px 14px; min-height: 52px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>💡 2진수와 부울 대수 학습실</h1>
+    <p class="sub">고등학교 「정보」(일반 선택) · 데이터 영역 | 자료의 디지털 표현부터 비트 연산·암호화까지</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="학습 단계">
+    <button role="tab" id="tab-convert" aria-controls="panel-convert" aria-selected="true">① 2진수 변환</button>
+    <button role="tab" id="tab-bool"    aria-controls="panel-bool"    aria-selected="false">② 부울 대수 실험실</button>
+    <button role="tab" id="tab-cipher"  aria-controls="panel-cipher"  aria-selected="false">③ XOR 비밀 메시지</button>
+    <button role="tab" id="tab-quiz"    aria-controls="panel-quiz"    aria-selected="false">④ 연습문제</button>
+    <button role="tab" id="tab-curri"   aria-controls="panel-curri"   aria-selected="false">⑤ 교육과정 연계</button>
+  </nav>
+
+  <!-- ============================================================
+       탭 ① 10진수 → 2진수 변환
+       ============================================================ -->
+  <div role="tabpanel" id="panel-convert" aria-labelledby="tab-convert">
+    <section class="card">
+      <h2>1단계. 10진수를 넣어 보세요</h2>
+      <div class="row">
+        <label class="big" for="decInput">10진수</label>
+        <input type="number" id="decInput" min="0" max="9999" step="1" placeholder="13" inputmode="numeric">
+        <button id="convertBtn">변환하기</button>
+        <button id="clearBtn" class="ghost">지우기</button>
+      </div>
+      <p class="hint-line">※ 0 이상 9999 이하의 정수를 넣어 주세요. (엔터를 눌러도 변환됩니다)</p>
+      <div id="inputMsg" class="msg error" role="alert"></div>
+    </section>
+
+    <section class="card">
+      <h2>2단계. 2로 나누는 과정</h2>
+      <p class="lead">몫이 <b>0</b>이 될 때까지 계속 2로 나누고, 그때마다 <b>나머지</b>를 적습니다.</p>
+      <table>
+        <thead>
+          <tr><th style="width:14%">단계</th><th style="width:44%">나눗셈</th><th style="width:21%">몫</th><th style="width:21%">나머지</th></tr>
+        </thead>
+        <tbody id="stepBody">
+          <tr><td colspan="4" style="color:var(--sub);font-size:20px;">위에 숫자를 넣고 [변환하기]를 눌러 보세요.</td></tr>
+        </tbody>
+      </table>
+
+      <div id="readGuide" class="read-guide">⬆️ <b>나머지를 아래에서 위로</b> 읽으면 2진수가 됩니다!</div>
+
+      <div id="answerBox" class="answer-box" aria-live="polite">
+        <div class="label">변환 결과</div>
+        <div class="value" id="answerValue"></div>
+      </div>
+
+      <div id="checkBox" class="check-box">
+        <b>검산해 볼까요?</b><br><span id="checkText"></span>
+      </div>
+
+      <div id="byteBox" class="check-box">
+        <b>8비트(1바이트)로 나타내면?</b><br>
+        <span id="byteText"></span>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       탭 ② 부울 대수 실험실
+       ============================================================ -->
+  <div role="tabpanel" id="panel-bool" aria-labelledby="tab-bool" hidden>
+    <section class="card">
+      <h2>비트 연산으로 자릿수가 어떻게 바뀔까?</h2>
+      <p class="lead">
+        비트를 <b>직접 눌러</b> 0과 1을 바꿔 보세요. 아래에서 연산을 고르면 <b>어느 자리의 비트가 달라지는지</b>
+        노란 테두리로 표시됩니다.
+      </p>
+
+      <div class="row" style="margin-bottom:14px;">
+        <label class="big" for="numA">A</label>
+        <input type="number" id="numA" min="0" max="255" step="1" value="13" inputmode="numeric" style="width:130px;">
+        <label class="big" for="numB">B</label>
+        <input type="number" id="numB" min="0" max="255" step="1" value="6" inputmode="numeric" style="width:130px;">
+        <button id="randBtn" class="ghost">무작위</button>
+        <button id="resToABtn" class="ghost">결과를 A에 넣기</button>
+      </div>
+
+      <div class="bitboard">
+        <div class="bitgrid" id="bitGrid"><!-- 자바스크립트가 그립니다 --></div>
+      </div>
+
+      <div class="oplist" id="opList" role="group" aria-label="연산 선택">
+        <button class="ghost" data-op="AND" aria-pressed="true">A AND B</button>
+        <button class="ghost" data-op="OR"  aria-pressed="false">A OR B</button>
+        <button class="ghost" data-op="XOR" aria-pressed="false">A XOR B</button>
+        <button class="ghost" data-op="NOT" aria-pressed="false">NOT A</button>
+        <button class="ghost" data-op="SHL" aria-pressed="false">A ≪ 1 (왼쪽)</button>
+        <button class="ghost" data-op="SHR" aria-pressed="false">A ≫ 1 (오른쪽)</button>
+      </div>
+
+      <div class="summary-box" aria-live="polite">
+        <div class="big-eq" id="eqText"></div>
+        <div id="opExplain" style="margin-top:8px;font-size:19px;"></div>
+      </div>
+      <div class="note-box" id="opNote"></div>
+    </section>
+
+    <section class="card">
+      <h2>진리표 — 비트 하나하나는 이렇게 계산됩니다</h2>
+      <p class="lead">부울 대수에서 <b>1은 참(True), 0은 거짓(False)</b>을 뜻합니다.</p>
+      <table>
+        <thead>
+          <tr><th class="mono">A</th><th class="mono">B</th><th class="mono">A AND B</th><th class="mono">A OR B</th><th class="mono">A XOR B</th><th class="mono">NOT A</th></tr>
+        </thead>
+        <tbody id="truthBody"></tbody>
+      </table>
+      <p class="hint-line">
+        AND는 <b>둘 다 1일 때만</b> 1 · OR은 <b>하나라도 1이면</b> 1 · XOR은 <b>서로 다를 때만</b> 1 · NOT은 <b>뒤집기</b>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>부울 대수 법칙이 정말 성립할까?</h2>
+      <p class="lead">
+        위에서 정한 A, B와 아래 C 값으로 <b>좌변과 우변을 각각 계산</b>해 비교합니다.
+        값을 바꿔도 항상 ✅ 가 나오는지 확인해 보세요.
+      </p>
+      <div class="row" style="margin-bottom:12px;">
+        <label class="big" for="numC">C</label>
+        <input type="number" id="numC" min="0" max="255" step="1" value="10" inputmode="numeric" style="width:130px;">
+        <span style="font-size:19px;color:var(--sub);">(A, B는 위 실험실의 값을 그대로 사용합니다)</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34%">법칙</th>
+            <th class="mono" style="width:28%">좌변</th>
+            <th class="mono" style="width:28%">우변</th>
+            <th style="width:10%">결과</th>
+          </tr>
+        </thead>
+        <tbody id="lawBody"></tbody>
+      </table>
+      <p class="hint-line">
+        ※ 드모르간 법칙은 8비트 범위에서 확인합니다. NOT은 8자리를 모두 뒤집는 것으로 계산했습니다.
+      </p>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       탭 ③ XOR 비밀 메시지
+       ============================================================ -->
+  <div role="tabpanel" id="panel-cipher" aria-labelledby="tab-cipher" hidden>
+    <section class="card">
+      <h2>XOR로 암호를 만들고 다시 풀어 보기</h2>
+      <p class="lead">
+        XOR에는 신기한 성질이 있습니다. <b>같은 키로 두 번 XOR 하면 원래 값으로 돌아옵니다.</b>
+        (<span class="tag">(A XOR K) XOR K = A</span>) 이 성질 하나로 암호화와 복호화를 모두 할 수 있습니다.
+      </p>
+      <div class="row">
+        <label class="big" for="msgInput">메시지</label>
+        <input type="text" id="msgInput" value="INFO" style="width:280px;" maxlength="12" autocomplete="off">
+        <label class="big" for="keyInput">키</label>
+        <input type="number" id="keyInput" min="0" max="255" step="1" value="42" style="width:130px;" inputmode="numeric">
+        <button id="cipherBtn">암호화하기</button>
+      </div>
+      <p class="hint-line">※ 영문·숫자로 12글자까지 넣어 보세요. 키는 0~255의 정수입니다.</p>
+      <div id="cipherMsg" class="msg error" role="alert"></div>
+
+      <table style="margin-top:16px;">
+        <thead>
+          <tr>
+            <th>글자</th><th class="mono">문자 코드</th><th class="mono">2진수(8비트)</th>
+            <th class="mono">키(2진수)</th><th class="mono">XOR 결과</th><th class="mono">암호 코드</th>
+          </tr>
+        </thead>
+        <tbody id="cipherBody">
+          <tr><td colspan="6" style="color:var(--sub);font-size:20px;">[암호화하기]를 눌러 보세요.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="summary-box" style="margin-top:16px;" aria-live="polite">
+        <div><b>암호화 결과 (코드값)</b></div>
+        <div class="big-eq" id="cipherOut">—</div>
+        <div style="margin-top:10px;"><b>같은 키로 다시 XOR → 복호화</b></div>
+        <div class="big-eq" id="decipherOut">—</div>
+      </div>
+      <div class="check-box show" style="margin-top:14px;">
+        💬 <b>생각해 봅시다.</b> 키가 <b>42</b>라는 것을 모르는 사람은 이 숫자들만 보고 원문을 알 수 있을까요?
+        키를 아는 사람과 모르는 사람의 차이가 곧 <b>암호의 힘</b>입니다.
+        실제 서비스에서는 이보다 훨씬 복잡한 방법을 쓰지만, <b>원리는 이 되돌리기</b>에서 출발합니다.
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       탭 ④ 연습문제
+       ============================================================ -->
+  <div role="tabpanel" id="panel-quiz" aria-labelledby="tab-quiz" hidden>
+    <section class="card">
+      <h2>가. 10진수 → 2진수 변환 (3문제)</h2>
+      <p class="lead">아래 10진수를 2진수로 바꿔 적고 [정답 확인]을 눌러 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="row" style="margin-top:4px;">
+        <button id="checkAllBtn">전체 정답 확인</button>
+        <button id="newQuizBtn" class="ghost">새 문제 받기</button>
+      </div>
+      <p class="score" id="scoreText"></p>
+    </section>
+
+    <section class="card">
+      <h2>나. 비트 연산 (3문제)</h2>
+      <p class="lead">계산 결과를 <b>10진수</b>로 적어 주세요. 8비트 범위에서 계산합니다.</p>
+      <div id="boolQuizArea"></div>
+      <div class="row" style="margin-top:4px;">
+        <button id="checkAllBoolBtn">전체 정답 확인</button>
+        <button id="newBoolQuizBtn" class="ghost">새 문제 받기</button>
+      </div>
+      <p class="score" id="boolScoreText"></p>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       탭 ⑤ 교육과정 연계
+       ============================================================ -->
+  <div role="tabpanel" id="panel-curri" aria-labelledby="tab-curri" hidden>
+    <section class="card">
+      <h2>이 앱의 학습 목표</h2>
+      <ul class="plain">
+        <li>10진수를 2진수로 바꾸는 <b>절차(2로 나누기)</b>를 설명하고 직접 수행할 수 있다.</li>
+        <li>데이터가 컴퓨팅 시스템에서 <b>비트(0과 1)</b>로 표현됨을 이해하고, 자릿값으로 검산할 수 있다.</li>
+        <li>AND·OR·NOT·XOR·시프트 연산이 <b>각 자리의 비트를 어떻게 바꾸는지</b> 예측하고 확인할 수 있다.</li>
+        <li>부울 대수의 <b>교환·결합·분배·드모르간 법칙</b>이 성립함을 값을 바꿔 가며 검증할 수 있다.</li>
+        <li>XOR의 되돌리기 성질을 이용해 <b>암호화와 복호화의 과정</b>을 설명할 수 있다.</li>
+      </ul>
+      <p class="hint-line">※ 위 목표는 아래 성취기준을 바탕으로 수업용으로 작성한 것입니다.</p>
+    </section>
+
+    <section class="card">
+      <h2>관련 성취기준 (원문)</h2>
+      <p class="lead">
+        교육부 고시 제2022-33호 [별책 4] 「고등학교 교육과정」 Ⅶ. 정보과 —
+        <b>정보(일반 선택)</b> / [별책 3] 「중학교 교육과정」 — <b>정보</b>
+      </p>
+
+      <div class="std">
+        <span class="code">[12정02-01]</span>
+        <div class="text">디지털 데이터 압축의 개념과 필요성을 이해하고, 압축의 효율성을 분석하여 평가한다.</div>
+        <div class="link">
+          <b>앱과의 연결</b> — ① 탭에서 같은 수를 <b>필요한 최소 비트</b>와 <b>8비트 고정폭</b>으로 견주어 보며,
+          자릿수(= 저장 용량)가 곧 효율의 문제임을 다룹니다.
+        </div>
+      </div>
+
+      <div class="std">
+        <span class="code">[12정02-02]</span>
+        <div class="text">암호화의 개념을 이해하고, 암호화를 활용하여 데이터를 안전하게 관리하는 사례를 비교⋅분석한다.</div>
+        <blockquote class="src">
+          <b>성취기준 해설</b> — 비교적 간단한 치환형, 전치형 등의 암호 기법을 활용하여 암호화, 복호화의 과정을
+          이해하고, 데이터 암호화를 활용하는 사례 분석을 통해 개인과 사회를 보호하기 위한 수단으로 암호화의
+          중요성과 필요성을 설명할 수 있어야 한다.
+        </blockquote>
+        <div class="link">
+          <b>앱과의 연결</b> — ③ 탭의 XOR 암호가 가장 단순한 치환형 암호에 해당합니다.
+          같은 키로 두 번 XOR 하면 원문이 복구되는 과정을 비트 단위로 보여 줍니다.
+        </div>
+      </div>
+
+      <div class="std">
+        <span class="code">[12정03-04]</span>
+        <div class="text">자료형의 종류와 특성을 알고, 적합한 자료형을 선택하여 프로그램을 작성한다.</div>
+        <div class="link">
+          <b>앱과의 연결</b> — ② 탭은 <b>8비트(1바이트)</b> 범위에서만 계산합니다.
+          왼쪽 시프트로 8비트를 넘어간 비트가 <span style="color:var(--red);font-weight:bold;">사라지는 것</span>을
+          눈으로 확인하며, 자료형의 표현 범위와 오버플로를 이야기할 수 있습니다.
+        </div>
+      </div>
+
+      <div class="std">
+        <span class="code">[12정05-02]</span>
+        <div class="text">보호해야 할 정보와 공유해야 할 정보를 구분하고, 올바른 정보 보호 방법을 실천한다.</div>
+        <div class="link">
+          <b>앱과의 연결</b> — ③ 탭 마지막의 토의 질문("키를 모르는 사람은 원문을 알 수 있을까?")으로
+          정보 보호의 필요성을 연결합니다.
+        </div>
+      </div>
+
+      <div class="std">
+        <span class="code mid">[9정02-01]</span>
+        <div class="text">실생활의 데이터가 디지털 형태로 변환되어 활용되는 긍정적 가치를 탐색하고, 다양한 데이터를 디지털 형태로 표현한다.</div>
+        <div class="link">
+          <b>앱과의 연결</b> — 중학교에서 배운 '자료의 디지털 표현'을 ① 탭으로 복습한 뒤,
+          고등학교 내용인 ②③ 탭으로 넘어가는 <b>계열성</b>을 확보합니다.
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>가치·태도 — 수업에서 함께 짚어 주세요</h2>
+      <p class="lead">
+        아래 두 문단은 「정보」 <b>(2) 데이터</b> 영역의 <b>성취기준 적용 시 고려 사항</b> 원문입니다.
+      </p>
+      <blockquote class="src">
+        데이터의 생성, 저장, 송⋅수신, 활용 등의 활동에 디지털 자원과 전기 에너지가 소요됨을 인식하고,
+        데이터 압축 및 암호화를 통해 컴퓨팅 자원 절약과 탄소중립 실천에 영향을 미칠 수 있음을 안내하도록 한다.
+      </blockquote>
+      <blockquote class="src">
+        수집한 데이터와 분석 방법에 따라 특정 문제에 대한 해석이 다를 수 있음을 인정하고, 다른 사람의 의견을
+        존중하면서 데이터에 기반하여 자신의 주장을 펼치는 민주적인 토의⋅토론 문화를 조성하도록 한다.
+      </blockquote>
+
+      <h3>수업 중 던질 수 있는 질문</h3>
+      <ul class="plain">
+        <li><span class="tag">자원 절약 · 탄소중립</span> 같은 숫자를 8비트로 저장할 때와 4비트로 저장할 때,
+          1억 개를 저장한다면 용량 차이는 얼마나 될까요? 그 차이는 전기 사용량과 어떻게 이어질까요?</li>
+        <li><span class="tag">정보 보호</span> 키를 종이에 적어 책상에 붙여 둔다면 이 암호는 안전할까요?
+          '알고리즘을 숨기는 것'과 '키를 지키는 것' 중 무엇이 더 중요할까요?</li>
+        <li><span class="tag">디지털 윤리</span> 친구의 메시지를 몰래 복호화해 읽는 일은 왜 문제가 될까요?</li>
+        <li><span class="tag">협력 · 존중</span> 같은 10진수를 2진수로 바꾸는 방법이 여러 가지일 때,
+          서로 다른 풀이를 어떻게 검증하고 존중하며 이야기할 수 있을까요?</li>
+      </ul>
+
+      <div class="check-box show">
+        <b>출처 안내</b> — 성취기준 및 적용 시 고려 사항 문구는
+        <code>01_교육과정/고등학교 교육과정성취기준.md</code>,
+        <code>01_교육과정/중학교 교육과정 성취기준.md</code>에서 <b>원문 그대로</b> 옮겼습니다.
+        「앱과의 연결」·「학습 목표」·「수업 중 던질 수 있는 질문」은 수업용으로 별도 작성한 내용입니다.
+      </div>
+    </section>
+  </div>
+
+  <footer class="note">정보 수업용 학습 도구 · 개인정보를 저장하지 않으며 인터넷 없이도 작동합니다.</footer>
+</div>
+
+<script>
+/* ============================================================
+   0) 탭 전환
+   ------------------------------------------------------------
+   탭 버튼을 누르면 해당 패널만 보이게 하고, 나머지는 hidden 처리한다.
+   좌우 방향키로도 탭을 옮길 수 있게 해 접근성을 높였다.
+   ============================================================ */
+const 탭버튼들 = Array.from(document.querySelectorAll('nav.tabs [role="tab"]'));
+
+function 탭열기(버튼) {
+  탭버튼들.forEach(b => {
+    const 선택됨 = (b === 버튼);
+    b.setAttribute("aria-selected", 선택됨 ? "true" : "false");
+    document.getElementById(b.getAttribute("aria-controls")).hidden = !선택됨;
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+탭버튼들.forEach((버튼, i) => {
+  버튼.addEventListener("click", () => 탭열기(버튼));
+  버튼.addEventListener("keydown", e => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const 다음 = (i + (e.key === "ArrowRight" ? 1 : -1) + 탭버튼들.length) % 탭버튼들.length;
+    탭버튼들[다음].focus();
+    탭열기(탭버튼들[다음]);
+  });
+});
+
+/* ============================================================
+   1) 핵심 로직 - 10진수를 2진수로 바꾸기
+   ------------------------------------------------------------
+   2로 나눈 "몫"과 "나머지"를 단계마다 기록하고,
+   몫이 0이 되면 멈춘 뒤 나머지를 거꾸로(아래→위) 이어 붙인다.
+   ============================================================ */
+function 십진수를2진수로(수) {
+  // 0은 특별한 경우: 나눌 필요 없이 2진수도 그냥 0
+  if (수 === 0) return { 단계들: [{ 나눌수: 0, 몫: 0, 나머지: 0 }], 결과: "0" };
+
+  const 단계들 = [];
+  let 현재 = 수;
+  while (현재 > 0) {
+    const 몫 = Math.floor(현재 / 2);  // 나눗셈의 몫 (소수점 버림)
+    const 나머지 = 현재 % 2;          // 나머지는 항상 0 또는 1
+    단계들.push({ 나눌수: 현재, 몫: 몫, 나머지: 나머지 });
+    현재 = 몫;                        // 다음 단계에서는 몫을 다시 나눈다
+  }
+  // 나머지를 "아래에서 위로" 읽어야 하므로 순서를 뒤집는다
+  return { 단계들, 결과: 단계들.map(s => s.나머지).reverse().join("") };
+}
+
+/* 자릿값으로 검산하기: 1101 → 8×1 + 4×1 + 2×0 + 1×1 = 13 */
+function 검산식만들기(이진수, 십진수) {
+  const 자리수 = 이진수.length;
+  const 조각들 = [];
+  for (let i = 0; i < 자리수; i++) {
+    const 자릿값 = Math.pow(2, 자리수 - 1 - i); // 왼쪽 자리일수록 큰 자릿값
+    조각들.push(자릿값 + "×" + 이진수[i]);
+  }
+  return 이진수 + "₍₂₎ = " + 조각들.join(" + ") + " = " + 십진수 + "₍₁₀₎";
+}
+
+/* ============================================================
+   2) 탭 ① 화면 그리기
+   ============================================================ */
+const decInput = document.getElementById("decInput");
+const stepBody = document.getElementById("stepBody");
+const readGuide = document.getElementById("readGuide");
+const answerBox = document.getElementById("answerBox");
+const answerValue = document.getElementById("answerValue");
+const checkBox = document.getElementById("checkBox");
+const checkText = document.getElementById("checkText");
+const byteBox = document.getElementById("byteBox");
+const byteText = document.getElementById("byteText");
+const inputMsg = document.getElementById("inputMsg");
+
+let 타이머들 = []; // 단계별 애니메이션 타이머 보관(연속 클릭 시 표가 꼬이지 않도록)
+function 타이머정리() { 타이머들.forEach(t => clearTimeout(t)); 타이머들 = []; }
+function 오류표시(문구) { inputMsg.textContent = "⚠️ " + 문구; inputMsg.classList.add("show"); }
+function 오류지우기() { inputMsg.classList.remove("show"); }
+
+function 변환실행() {
+  타이머정리();
+  오류지우기();
+
+  const 원본 = decInput.value.trim();
+  // --- 입력값 검사 (학생이 실수해도 친절하게 안내) ---
+  if (원본 === "") { 오류표시("숫자를 먼저 입력해 주세요."); return; }
+  const 수 = Number(원본);
+  if (!Number.isFinite(수))  { 오류표시("숫자만 입력할 수 있어요."); return; }
+  if (!Number.isInteger(수)) { 오류표시("소수점 없는 정수를 입력해 주세요. (예: 13)"); return; }
+  if (수 < 0)                { 오류표시("0 이상의 수를 입력해 주세요."); return; }
+  if (수 > 9999)             { 오류표시("9999보다 작거나 같은 수를 입력해 주세요."); return; }
+
+  const { 단계들, 결과 } = 십진수를2진수로(수);
+
+  stepBody.innerHTML = "";
+  단계들.forEach((단계, i) => {
+    const tr = document.createElement("tr");
+    tr.className = "anim";
+    tr.innerHTML =
+      "<td>" + (i + 1) + "</td>" +
+      "<td class='formula'>" + 단계.나눌수 + " ÷ 2</td>" +
+      "<td>" + 단계.몫 + "</td>" +
+      "<td class='remainder'>" + 단계.나머지 + "</td>";
+    stepBody.appendChild(tr);
+    // 한 줄씩 차례로 나타나게 해서 '과정'을 눈으로 따라가게 한다
+    타이머들.push(setTimeout(() => tr.classList.add("appear"), 120 + i * 420));
+  });
+
+  readGuide.classList.remove("show");
+  answerBox.classList.remove("show");
+  checkBox.classList.remove("show");
+  byteBox.classList.remove("show");
+
+  타이머들.push(setTimeout(() => {
+    readGuide.classList.add("show");
+    answerValue.innerHTML = 결과 + " <span class='sub2'>(2)</span>";
+    answerBox.classList.add("show");
+    checkText.textContent = 검산식만들기(결과, 수);
+    checkBox.classList.add("show");
+
+    // 8비트 고정폭 표현 — 압축·자료형 이야기로 이어 가기 위한 부분
+    if (수 <= 255) {
+      const 여덟자리 = 결과.padStart(8, "0");
+      byteText.innerHTML =
+        "<code style='font-size:24px;letter-spacing:3px;'>" + 여덟자리 + "</code> " +
+        "(앞의 0 " + (8 - 결과.length) + "개는 자리를 채우기 위한 것) — " +
+        "실제로 필요한 비트는 <b>" + 결과.length + "개</b>인데 <b>8개</b>를 썼습니다. " +
+        "남는 자리를 줄이는 것이 곧 <b>압축</b>의 출발점입니다.";
+    } else {
+      byteText.innerHTML =
+        "이 수는 <b>" + 결과.length + "비트</b>가 필요해 1바이트(8비트)에 담을 수 없습니다. " +
+        "255보다 큰 수는 2바이트 이상이 필요합니다.";
+    }
+    byteBox.classList.add("show");
+  }, 120 + 단계들.length * 420 + 280));
+}
+
+document.getElementById("convertBtn").addEventListener("click", 변환실행);
+decInput.addEventListener("keydown", e => { if (e.key === "Enter") 변환실행(); });
+document.getElementById("clearBtn").addEventListener("click", () => {
+  타이머정리(); 오류지우기();
+  decInput.value = ""; decInput.focus();
+  stepBody.innerHTML = "<tr><td colspan='4' style='color:var(--sub);font-size:20px;'>위에 숫자를 넣고 [변환하기]를 눌러 보세요.</td></tr>";
+  [readGuide, answerBox, checkBox, byteBox].forEach(el => el.classList.remove("show"));
+});
+
+/* ============================================================
+   3) 탭 ② 부울 대수 실험실
+   ------------------------------------------------------------
+   모든 계산은 8비트(0~255) 범위에서 한다.
+   & 0xFF 는 "아래 8자리만 남기고 나머지는 버린다"는 뜻이다.
+   ============================================================ */
+const 마스크 = 0xFF;                 // 11111111 (8비트)
+const 자릿값들 = [128, 64, 32, 16, 8, 4, 2, 1];
+
+function 비트문자열(값) { return (값 & 마스크).toString(2).padStart(8, "0"); }
+
+const numA = document.getElementById("numA");
+const numB = document.getElementById("numB");
+const numC = document.getElementById("numC");
+const bitGrid = document.getElementById("bitGrid");
+const eqText = document.getElementById("eqText");
+const opExplain = document.getElementById("opExplain");
+const opNote = document.getElementById("opNote");
+const opList = document.getElementById("opList");
+
+let 현재연산 = "AND";
+
+/* 입력창 값을 0~255로 안전하게 읽는다 */
+function 값읽기(입력창) {
+  let v = parseInt(입력창.value, 10);
+  if (!Number.isFinite(v)) v = 0;
+  return Math.max(0, Math.min(255, v)) & 마스크;
+}
+
+/* 연산 정의 — 각 연산이 무엇을 하는지 한곳에 모아 둔다 */
+const 연산정의 = {
+  AND: { 식: "A AND B", 계산: (a, b) => a & b,
+         설명: "두 자리가 <b>모두 1일 때만</b> 1이 됩니다. 그래서 결과는 A보다 커질 수 없습니다." },
+  OR:  { 식: "A OR B",  계산: (a, b) => a | b,
+         설명: "두 자리 중 <b>하나라도 1이면</b> 1이 됩니다. 그래서 결과는 A보다 작아질 수 없습니다." },
+  XOR: { 식: "A XOR B", 계산: (a, b) => a ^ b,
+         설명: "두 자리가 <b>서로 다를 때만</b> 1이 됩니다. B에서 1인 자리만 뒤집히는 셈입니다." },
+  NOT: { 식: "NOT A",   계산: (a) => (~a) & 마스크,
+         설명: "8자리를 <b>모두 뒤집습니다</b>. 0은 1로, 1은 0으로 바뀝니다." },
+  SHL: { 식: "A ≪ 1",   계산: (a) => (a << 1) & 마스크,
+         설명: "모든 비트가 <b>왼쪽으로 한 칸</b> 이동합니다. 자릿값이 2배가 되므로 <b>×2</b>와 같습니다." },
+  SHR: { 식: "A ≫ 1",   계산: (a) => a >> 1,
+         설명: "모든 비트가 <b>오른쪽으로 한 칸</b> 이동합니다. <b>÷2(나머지 버림)</b>와 같습니다." }
+};
+
+/* 비트 한 칸 만들기 */
+function 비트칸만들기(비트, 옵션) {
+  const 태그 = 옵션.클릭가능 ? "button" : "div";
+  const el = document.createElement(태그);
+  el.className = "bitcell" + (옵션.결과행 ? " res" : "") + (비트 === "1" ? " on" : "");
+  el.textContent = 비트;
+  if (옵션.클릭가능) {
+    el.type = "button";
+    el.dataset.target = 옵션.대상;
+    el.dataset.index = 옵션.자리;
+    el.setAttribute("aria-label", 옵션.대상 + "의 " + 자릿값들[옵션.자리] + "의 자리, 현재 " + 비트);
+  }
+  return el;
+}
+
+function 실험실그리기() {
+  const A = 값읽기(numA), B = 값읽기(numB);
+  const 정의 = 연산정의[현재연산];
+  const 두값연산 = (현재연산 === "AND" || 현재연산 === "OR" || 현재연산 === "XOR");
+  const 결과 = 두값연산 ? 정의.계산(A, B) : 정의.계산(A);
+
+  const A비트 = 비트문자열(A), B비트 = 비트문자열(B), R비트 = 비트문자열(결과);
+
+  bitGrid.innerHTML = "";
+
+  // --- 자릿값 머리글 ---
+  bitGrid.appendChild(Object.assign(document.createElement("div"), { className: "cap", textContent: "자릿값" }));
+  자릿값들.forEach(v => bitGrid.appendChild(
+    Object.assign(document.createElement("div"), { className: "cap", textContent: String(v) })));
+  bitGrid.appendChild(Object.assign(document.createElement("div"), { className: "cap", textContent: "10진수" }));
+
+  // --- A 행 (클릭해서 비트를 바꿀 수 있음) ---
+  bitGrid.appendChild(Object.assign(document.createElement("div"), { className: "rowlabel", textContent: "A" }));
+  for (let i = 0; i < 8; i++) bitGrid.appendChild(비트칸만들기(A비트[i], { 클릭가능: true, 대상: "A", 자리: i }));
+  bitGrid.appendChild(Object.assign(document.createElement("div"), { className: "rowval", textContent: "= " + A }));
+
+  // --- B 행 (두 값을 쓰는 연산일 때만) ---
+  if (두값연산) {
+    bitGrid.appendChild(Object.assign(document.createElement("div"), { className: "rowlabel", textContent: "B" }));
+    for (let i = 0; i < 8; i++) bitGrid.appendChild(비트칸만들기(B비트[i], { 클릭가능: true, 대상: "B", 자리: i }));
+    bitGrid.appendChild(Object.assign(document.createElement("div"), { className: "rowval", textContent: "= " + B }));
+  }
+
+  bitGrid.appendChild(Object.assign(document.createElement("div"), { className: "divider-line" }));
+
+  // --- 결과 행 : A와 달라진 자리에 노란 테두리를 둘러 '어느 자리가 바뀌었는지' 보여 준다 ---
+  bitGrid.appendChild(Object.assign(document.createElement("div"), { className: "rowlabel", textContent: "결과" }));
+  for (let i = 0; i < 8; i++) {
+    const 칸 = 비트칸만들기(R비트[i], { 결과행: true });
+    if (R비트[i] !== A비트[i]) 칸.classList.add("changed");
+    bitGrid.appendChild(칸);
+  }
+  bitGrid.appendChild(Object.assign(document.createElement("div"), { className: "rowval", textContent: "= " + 결과 }));
+
+  // --- 식과 설명 ---
+  eqText.textContent =
+    두값연산
+      ? A비트 + " (" + A + ")  " + 현재연산 + "  " + B비트 + " (" + B + ")  =  " + R비트 + " (" + 결과 + ")"
+      : 정의.식.replace("A", A비트 + " (" + A + ")") + "  =  " + R비트 + " (" + 결과 + ")";
+
+  const 바뀐개수 = R비트.split("").filter((b, i) => b !== A비트[i]).length;
+  opExplain.innerHTML = 정의.설명 + " → 이번 계산에서 <b>" + 바뀐개수 + "개 자리</b>가 달라졌습니다.";
+
+  // --- 시프트 연산의 특별한 안내 (자료형 범위 / 오버플로) ---
+  opNote.classList.remove("show");
+  if (현재연산 === "SHL") {
+    if (A >= 128) {
+      opNote.innerHTML = "🚨 <b>128의 자리에 있던 1이 8비트 밖으로 밀려나 사라졌습니다.</b> " +
+        "A × 2 = " + (A * 2) + " 이지만 8비트에는 " + 결과 + " 까지만 담깁니다. 이것이 <b>오버플로</b>입니다.";
+      opNote.classList.add("show");
+    } else {
+      opNote.innerHTML = "✅ A × 2 = " + (A * 2) + " → 결과 " + 결과 + " 와 같습니다. 왼쪽 시프트는 ×2 입니다.";
+      opNote.classList.add("show");
+    }
+  } else if (현재연산 === "SHR") {
+    opNote.innerHTML = (A % 2 === 1)
+      ? "🚨 <b>1의 자리에 있던 1이 밖으로 밀려나 버려졌습니다.</b> " + A + " ÷ 2 = " + (A / 2) +
+        " 이지만 소수점 아래는 버려져 결과는 " + 결과 + " 입니다."
+      : "✅ " + A + " ÷ 2 = " + 결과 + " 와 정확히 같습니다. 오른쪽 시프트는 ÷2 입니다.";
+    opNote.classList.add("show");
+  }
+
+  법칙표그리기(A, B, 값읽기(numC));
+  return 결과;
+}
+
+/* 비트를 클릭하면 그 자리만 뒤집는다 (XOR 로 한 자리만 반전) */
+bitGrid.addEventListener("click", e => {
+  const 칸 = e.target.closest("button.bitcell");
+  if (!칸 || !칸.dataset.target) return;
+  const 입력창 = (칸.dataset.target === "A") ? numA : numB;
+  const 자리 = Number(칸.dataset.index);
+  const 자릿값 = 자릿값들[자리];
+  입력창.value = 값읽기(입력창) ^ 자릿값;   // 해당 자릿값만 켜고 끄기
+  실험실그리기();
+});
+
+opList.addEventListener("click", e => {
+  const 버튼 = e.target.closest("button[data-op]");
+  if (!버튼) return;
+  현재연산 = 버튼.dataset.op;
+  Array.from(opList.querySelectorAll("button")).forEach(b =>
+    b.setAttribute("aria-pressed", b === 버튼 ? "true" : "false"));
+  실험실그리기();
+});
+
+[numA, numB, numC].forEach(el => el.addEventListener("input", 실험실그리기));
+
+document.getElementById("randBtn").addEventListener("click", () => {
+  numA.value = Math.floor(Math.random() * 256);
+  numB.value = Math.floor(Math.random() * 256);
+  실험실그리기();
+});
+document.getElementById("resToABtn").addEventListener("click", () => {
+  const 결과 = 실험실그리기();       // 지금 결과를 얻어서
+  numA.value = 결과;                 // A 자리에 넣으면 시프트를 이어서 관찰할 수 있다
+  실험실그리기();
+});
+
+/* ----- 진리표 (비트 한 자리 단위) ----- */
+const truthBody = document.getElementById("truthBody");
+[[0,0],[0,1],[1,0],[1,1]].forEach(([a, b]) => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = "<td class='mono'>" + a + "</td><td class='mono'>" + b + "</td>" +
+    "<td class='mono'>" + (a & b) + "</td><td class='mono'>" + (a | b) + "</td>" +
+    "<td class='mono'>" + (a ^ b) + "</td><td class='mono'>" + (a ? 0 : 1) + "</td>";
+  truthBody.appendChild(tr);
+});
+
+/* ----- 부울 대수 법칙 확인기 -----
+   좌변과 우변을 각각 계산해 8비트 결과가 같은지 비교한다.
+   NOT 은 8비트 안에서만 뒤집어야 하므로 항상 & 마스크 를 붙인다. */
+const NOT8 = x => (~x) & 마스크;
+const 부울법칙들 = [
+  { 이름: "교환법칙",       좌식: "A AND B",            우식: "B AND A",
+    좌: (a,b,c) => a & b,              우: (a,b,c) => b & a },
+  { 이름: "결합법칙",       좌식: "(A OR B) OR C",      우식: "A OR (B OR C)",
+    좌: (a,b,c) => (a | b) | c,        우: (a,b,c) => a | (b | c) },
+  { 이름: "분배법칙",       좌식: "A AND (B OR C)",     우식: "(A AND B) OR (A AND C)",
+    좌: (a,b,c) => a & (b | c),        우: (a,b,c) => (a & b) | (a & c) },
+  { 이름: "드모르간 법칙 ①", 좌식: "NOT(A AND B)",       우식: "(NOT A) OR (NOT B)",
+    좌: (a,b,c) => NOT8(a & b),        우: (a,b,c) => NOT8(a) | NOT8(b) },
+  { 이름: "드모르간 법칙 ②", 좌식: "NOT(A OR B)",        우식: "(NOT A) AND (NOT B)",
+    좌: (a,b,c) => NOT8(a | b),        우: (a,b,c) => NOT8(a) & NOT8(b) },
+  { 이름: "항등법칙",       좌식: "A OR 00000000",      우식: "A",
+    좌: (a,b,c) => a | 0,              우: (a,b,c) => a },
+  { 이름: "보수법칙",       좌식: "A XOR A",            우식: "00000000",
+    좌: (a,b,c) => a ^ a,              우: (a,b,c) => 0 },
+  { 이름: "이중부정",       좌식: "NOT(NOT A)",         우식: "A",
+    좌: (a,b,c) => NOT8(NOT8(a)),      우: (a,b,c) => a }
+];
+
+const lawBody = document.getElementById("lawBody");
+function 법칙표그리기(A, B, C) {
+  lawBody.innerHTML = "";
+  부울법칙들.forEach(법칙 => {
+    const 좌값 = 법칙.좌(A, B, C) & 마스크;
+    const 우값 = 법칙.우(A, B, C) & 마스크;
+    const 같음 = (좌값 === 우값);
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td style='text-align:left'><b>" + 법칙.이름 + "</b><br>" +
+        "<span style='font-size:17px;color:var(--sub)'>" + 법칙.좌식 + " = " + 법칙.우식 + "</span></td>" +
+      "<td class='mono'>" + 비트문자열(좌값) + "<br><span style='font-size:17px;color:var(--sub)'>(" + 좌값 + ")</span></td>" +
+      "<td class='mono'>" + 비트문자열(우값) + "<br><span style='font-size:17px;color:var(--sub)'>(" + 우값 + ")</span></td>" +
+      "<td class='" + (같음 ? "ok-cell" : "no-cell") + "'>" + (같음 ? "✅" : "❌") + "</td>";
+    lawBody.appendChild(tr);
+  });
+}
+
+실험실그리기(); // 처음 한 번 그리기
+
+/* ============================================================
+   4) 탭 ③ XOR 암호
+   ------------------------------------------------------------
+   글자 → 문자 코드 → 키와 XOR → 암호 코드
+   같은 키로 한 번 더 XOR 하면 원래 문자 코드로 되돌아온다.
+   ============================================================ */
+const msgInput = document.getElementById("msgInput");
+const keyInput = document.getElementById("keyInput");
+const cipherBody = document.getElementById("cipherBody");
+const cipherOut = document.getElementById("cipherOut");
+const decipherOut = document.getElementById("decipherOut");
+const cipherMsg = document.getElementById("cipherMsg");
+
+function 암호화실행() {
+  cipherMsg.classList.remove("show");
+  const 메시지 = msgInput.value;
+  const 키 = parseInt(keyInput.value, 10);
+
+  if (메시지.length === 0) {
+    cipherMsg.textContent = "⚠️ 메시지를 입력해 주세요.";
+    cipherMsg.classList.add("show"); return;
+  }
+  if (!Number.isFinite(키) || 키 < 0 || 키 > 255) {
+    cipherMsg.textContent = "⚠️ 키는 0부터 255 사이의 정수여야 합니다.";
+    cipherMsg.classList.add("show"); return;
+  }
+
+  cipherBody.innerHTML = "";
+  const 암호코드들 = [], 복호코드들 = [];
+
+  for (const 글자 of 메시지) {
+    const 코드 = 글자.codePointAt(0);
+    const 암호 = 코드 ^ 키;             // ← 암호화
+    const 복호 = 암호 ^ 키;             // ← 같은 키로 다시 XOR 하면 원래대로
+    암호코드들.push(암호);
+    복호코드들.push(복호);
+
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td style='font-size:26px;font-weight:bold'>" + 글자 + "</td>" +
+      "<td class='mono'>" + 코드 + "</td>" +
+      "<td class='mono'>" + 코드.toString(2).padStart(8, "0") + "</td>" +
+      "<td class='mono'>" + 키.toString(2).padStart(8, "0") + "</td>" +
+      "<td class='mono' style='background:var(--yellow-bg);font-weight:bold'>" +
+        암호.toString(2).padStart(8, "0") + "</td>" +
+      "<td class='mono'>" + 암호 + "</td>";
+    cipherBody.appendChild(tr);
+  }
+
+  cipherOut.textContent = 암호코드들.join(" · ");
+  // 복호화한 코드를 다시 글자로 되돌려 원문과 같은지 눈으로 확인시킨다
+  const 복호문 = 복호코드들.map(c => String.fromCodePoint(c)).join("");
+  decipherOut.textContent = 복호문 + "   " + (복호문 === 메시지 ? "✅ 원문과 같습니다!" : "❌ 다릅니다");
+}
+
+document.getElementById("cipherBtn").addEventListener("click", 암호화실행);
+msgInput.addEventListener("keydown", e => { if (e.key === "Enter") 암호화실행(); });
+암호화실행();
+
+/* ============================================================
+   5) 탭 ④ 연습문제
+   ============================================================ */
+/* ----- 가. 변환 문제 ----- */
+const quizArea = document.getElementById("quizArea");
+const scoreText = document.getElementById("scoreText");
+let 문제들 = [];
+
+function 피드백(아이디, 종류, 문구) {
+  const fb = document.getElementById(아이디);
+  fb.className = "quiz-feedback show " + 종류;
+  fb.innerHTML = 문구;
+}
+
+function 변환문제만들기() {
+  // 난이도가 조금씩 올라가도록 범위를 나눠 무작위로 뽑는다
+  문제들 = [[3, 15], [16, 63], [64, 255]].map(([최소, 최대]) =>
+    최소 + Math.floor(Math.random() * (최대 - 최소 + 1)));
+  quizArea.innerHTML = "";
+  문제들.forEach((수, i) => {
+    const div = document.createElement("div");
+    div.className = "quiz-item";
+    div.innerHTML =
+      "<div class='quiz-q'>문제 " + (i + 1) + ". 10진수 <b>" + 수 + "</b> 을(를) 2진수로 바꾸면?</div>" +
+      "<div class='row'>" +
+        "<input type='text' id='ans" + i + "' placeholder='0과 1로 입력' inputmode='numeric' autocomplete='off'>" +
+        "<button class='small' data-check='" + i + "'>정답 확인</button>" +
+        "<button class='small ghost' data-hint='" + i + "'>힌트 보기</button>" +
+      "</div>" +
+      "<div class='quiz-feedback' id='fb" + i + "' aria-live='polite'></div>";
+    quizArea.appendChild(div);
+  });
+  scoreText.textContent = "";
+}
+
+function 변환채점(i) {
+  const 입력 = document.getElementById("ans" + i).value.trim();
+  const 정답 = 십진수를2진수로(문제들[i]).결과;
+  if (입력 === "") { 피드백("fb" + i, "hint", "✏️ 답을 먼저 입력해 주세요."); return false; }
+  if (!/^[01]+$/.test(입력)) { 피드백("fb" + i, "no", "❌ 2진수는 0과 1만 사용해요. 다시 확인해 볼까요?"); return false; }
+
+  // 앞에 붙은 0은 무시하고 비교 (예: 01101 도 1101 로 인정)
+  const 정리된입력 = 입력.replace(/^0+(?=[01])/, "");
+  if (정리된입력 === 정답) {
+    피드백("fb" + i, "ok", "⭕ 정답입니다! " + 검산식만들기(정답, 문제들[i]));
+    return true;
+  }
+  피드백("fb" + i, "no", "❌ 아쉬워요. 다시 한 번 2로 나누어 볼까요? (힌트 보기를 눌러 보세요)");
+  return false;
+}
+
+quizArea.addEventListener("click", e => {
+  const 확인 = e.target.getAttribute("data-check");
+  const 힌트번호 = e.target.getAttribute("data-hint");
+  if (확인 !== null) 변환채점(Number(확인));
+  if (힌트번호 !== null) {
+    const 수 = 문제들[Number(힌트번호)];
+    피드백("fb" + 힌트번호, "hint",
+      "💡 첫 단계: " + 수 + " ÷ 2 = 몫 <b>" + Math.floor(수 / 2) + "</b>, 나머지 <b>" + (수 % 2) + "</b><br>" +
+      "정답은 모두 <b>" + 십진수를2진수로(수).결과.length + "자리</b> 2진수예요. 몫이 0이 될 때까지 계속 나눠 보세요.");
+  }
+});
+quizArea.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id && e.target.id.startsWith("ans")) 변환채점(Number(e.target.id.slice(3)));
+});
+document.getElementById("checkAllBtn").addEventListener("click", () => {
+  let 맞은개수 = 0;
+  문제들.forEach((_, i) => { if (변환채점(i)) 맞은개수++; });
+  scoreText.textContent = "📊 3문제 중 " + 맞은개수 + "문제 정답!" +
+    (맞은개수 === 3 ? " 훌륭해요! 🎉" : " 다시 도전해 보세요.");
+});
+document.getElementById("newQuizBtn").addEventListener("click", 변환문제만들기);
+변환문제만들기();
+
+/* ----- 나. 비트 연산 문제 ----- */
+const boolQuizArea = document.getElementById("boolQuizArea");
+const boolScoreText = document.getElementById("boolScoreText");
+const 연산목록 = [
+  { 이름: "AND", 기호: "AND", 계산: (a, b) => a & b },
+  { 이름: "OR",  기호: "OR",  계산: (a, b) => a | b },
+  { 이름: "XOR", 기호: "XOR", 계산: (a, b) => a ^ b }
+];
+let 부울문제들 = [];
+
+function 부울문제만들기() {
+  부울문제들 = 연산목록.map(연산 => ({
+    연산,
+    a: 1 + Math.floor(Math.random() * 255),
+    b: 1 + Math.floor(Math.random() * 255)
+  }));
+  boolQuizArea.innerHTML = "";
+  부울문제들.forEach((문제, i) => {
+    const div = document.createElement("div");
+    div.className = "quiz-item";
+    div.innerHTML =
+      "<div class='quiz-q'>문제 " + (i + 1) + ". <b>" + 문제.a + " " + 문제.연산.기호 + " " + 문제.b + "</b> = ?</div>" +
+      "<div class='row'>" +
+        "<input type='text' id='bans" + i + "' placeholder='10진수로 입력' inputmode='numeric' autocomplete='off'>" +
+        "<button class='small' data-bcheck='" + i + "'>정답 확인</button>" +
+        "<button class='small ghost' data-bhint='" + i + "'>힌트 보기</button>" +
+      "</div>" +
+      "<div class='quiz-feedback' id='bfb" + i + "' aria-live='polite'></div>";
+    boolQuizArea.appendChild(div);
+  });
+  boolScoreText.textContent = "";
+}
+
+function 부울채점(i) {
+  const 문제 = 부울문제들[i];
+  const 입력 = document.getElementById("bans" + i).value.trim();
+  const 정답 = 문제.연산.계산(문제.a, 문제.b) & 마스크;
+  if (입력 === "") { 피드백("bfb" + i, "hint", "✏️ 답을 먼저 입력해 주세요."); return false; }
+  if (!/^\d+$/.test(입력)) { 피드백("bfb" + i, "no", "❌ 10진수(숫자)로 답해 주세요."); return false; }
+  if (Number(입력) === 정답) {
+    피드백("bfb" + i, "ok",
+      "⭕ 정답! <span class='mono'>" + 비트문자열(문제.a) + " " + 문제.연산.기호 + " " +
+      비트문자열(문제.b) + " = " + 비트문자열(정답) + "</span> = " + 정답);
+    return true;
+  }
+  피드백("bfb" + i, "no", "❌ 아쉬워요. 두 수를 8비트로 나란히 적고 <b>자리마다</b> 계산해 보세요.");
+  return false;
+}
+
+boolQuizArea.addEventListener("click", e => {
+  const 확인 = e.target.getAttribute("data-bcheck");
+  const 힌트번호 = e.target.getAttribute("data-bhint");
+  if (확인 !== null) 부울채점(Number(확인));
+  if (힌트번호 !== null) {
+    const 문제 = 부울문제들[Number(힌트번호)];
+    피드백("bfb" + 힌트번호, "hint",
+      "💡 두 수를 8비트로 적어 보면<br><span class='mono' style='font-size:22px'>" +
+      비트문자열(문제.a) + "<br>" + 비트문자열(문제.b) + "</span><br>" +
+      "이제 " + 문제.연산.기호 + " 규칙을 <b>같은 자리끼리</b> 적용하세요. (② 탭의 진리표를 참고!)");
+  }
+});
+boolQuizArea.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id && e.target.id.startsWith("bans")) 부울채점(Number(e.target.id.slice(4)));
+});
+document.getElementById("checkAllBoolBtn").addEventListener("click", () => {
+  let 맞은개수 = 0;
+  부울문제들.forEach((_, i) => { if (부울채점(i)) 맞은개수++; });
+  boolScoreText.textContent = "📊 3문제 중 " + 맞은개수 + "문제 정답!" +
+    (맞은개수 === 3 ? " 훌륭해요! 🎉" : " ② 탭 실험실에서 확인해 보세요.");
+});
+document.getElementById("newBoolQuizBtn").addEventListener("click", 부울문제만들기);
+부울문제만들기();
+</script>
+</body>
+</html>
