@@ -1,0 +1,23 @@
+{
+  "name": "binary-converter",
+  "version": "2.2.0",
+  "private": true,
+  "type": "module",
+  "description": "2진수와 부울 대수 학습실 - 중고등학교 「정보」 수업용 웹앱",
+  "scripts": {
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "education",
+    "informatics",
+    "binary",
+    "boolean-algebra"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "8.1.5"
+  }
+}

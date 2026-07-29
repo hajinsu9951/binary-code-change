@@ -13,10 +13,43 @@
   작업이 끝나면 개발 상태를 갱신한다.
 - 새 앱이 추가되면 이 파일(루트 CLAUDE.md) 하단의 [앱 목록]에도 한 줄로 추가한다.
 
-## 기술 규칙
-- HTML + CSS + JavaScript만 사용한다. 별도 서버, 빌드 도구, 외부 프레임워크를 쓰지 않는다.
-- 앱 하나 = index.html 파일 하나(단일 파일)로 만들어, 더블클릭만으로 실행되게 한다.
-- 인터넷 연결 없이(오프라인) 작동해야 한다. 외부 CDN 의존을 피한다.
+## 기술 규칙  *(2026-07-29 개정 — 아래 「규칙 변경 이력」 참조)*
+- **외부 의존성을 설치해도 된다.** npm 패키지, 빌드 도구, 프레임워크 사용을 허용한다.
+- **CDN 링크를 써도 된다.** 외부 스크립트·글꼴·스타일시트 참조를 허용한다.
+- **단일 파일 원칙은 해제되었다.** 앱을 여러 파일로 나누어도 된다.
+- 빌드 도구는 **Vite** 를 쓴다.
+
+### 설치 위치 규칙 (중요)
+- **프로젝트 루트(`C:\projcct_AI`)에는 아무것도 설치하지 않는다.**
+  루트에 `package.json` · `node_modules` · `dist` 를 두지 않는다. 루트는 폴더만 담는 자리다.
+- **설치는 앱 폴더 안에서 한다.** 앱 폴더가 곧 그 앱의 메인 저장 폴더다.
+  - `binary-converter/package.json` · `binary-converter/vite.config.js` · `binary-converter/.npmrc`
+  - 설치 경로: `C:\projcct_AI\binary-converter\node_modules`
+  - 빌드 결과: `C:\projcct_AI\binary-converter\dist`
+- 전역(`-g`) 설치를 쓰지 않는다. 필요한 도구는 `devDependencies` 로 추가한다.
+  각 앱 폴더의 `.npmrc` 에 `global=false` 로 못 박아 두었다.
+- 앱을 새로 만들면 그 폴더에 `package.json` · `vite.config.js` · `.npmrc` 를 각각 둔다.
+
+### 표준 명령 (반드시 앱 폴더에서 실행)
+```
+cd binary-converter
+npm install     # → binary-converter/node_modules
+npm start       # → http://localhost:8061 (브라우저 자동 열림)
+npm run build   # → binary-converter/dist
+```
+
+- `vite.config.js` 가 있는 폴더가 vite 의 `root` 이므로,
+  **같은 폴더의 `index.html` 이 웹서버의 메인 페이지**가 된다.
+  즉 `http://localhost:8061/` → `binary-converter/index.html`
+- 포트는 앱마다 다르게 준다. (binary-converter = 8061)
+
+### 규칙 변경 이력
+- **2026-07-29** — 오프라인 단일 파일 원칙 해제, CDN 링크 금지 해제, 외부 의존성 설치 허용.
+  Vite 기반 npm 스크립트 체계 도입.
+  - 변경 전 규칙: "HTML + CSS + JavaScript만 사용 / 앱 하나 = index.html 단일 파일 /
+    인터넷 없이 작동, 외부 CDN 의존 회피"
+  - 기존 앱(`binary-converter`)은 지금도 단일 파일이라 `index.html` 더블클릭으로도 열린다.
+    앞으로 수정하면서 이 성질이 깨져도 무방하다.
 
 ## 산출물 규칙
 - 화면의 모든 문구는 한국어로 작성한다.
@@ -49,15 +82,22 @@
 > 아직 추출되어 있지 않다. 가치·태도를 다룰 때는 「성취기준 적용 시 고려 사항」 문단을 활용하거나,
 > 필요하면 PDF에서 같은 방식으로 추가 추출한다.
 
-## 로컬 서버로 열기
-`index.html` 더블클릭이 기본이지만, `http://` 로 열어야 할 때는 로컬 서버를 쓴다.
+## 실행 방법
 
-- 각 앱 폴더의 `서버_실행.bat` 더블클릭 → 브라우저가 자동으로 열린다. (`python -m http.server`)
-- Claude Code에서는 `.claude/launch.json` 에 앱별 설정을 등록해 두고 preview로 실행한다.
-  새 앱을 추가하면 이 파일에도 항목을 하나 추가한다. (포트는 앱마다 다르게: 8000, 8001, …)
+### 기본 — npm (개정된 표준 방식)
+```
+cd binary-converter
+npm install     # 처음 한 번 → binary-converter/node_modules
+npm start       # 개발 서버 → http://localhost:8061
+npm run build   # 배포용 빌드 → binary-converter/dist
+npm run preview # 빌드 결과 확인
+```
+Claude Code에서는 `.claude/launch.json` 의 `binary-converter` 설정으로 실행한다.
+(`npm --prefix binary-converter start` 를 쓰므로 루트에서 실행해도 앱 폴더가 대상이 된다.)
 
-서버는 **개발·수업 편의용**이다. 앱 자체는 서버 없이 단일 파일로 동작해야 한다는 기술 규칙을
-계속 지킨다. 즉 `.bat`·`launch.json` 이 없어도 `index.html` 만으로 완전히 동작해야 한다.
+### 보조 — 파이썬 정적 서버
+`binary-converter/서버_실행.bat` 더블클릭. npm 없이 정적으로만 띄울 때 쓴다.
+빌드 단계가 없으므로 번들러가 필요한 코드에는 쓸 수 없다.
 
 ## [앱 목록]
 

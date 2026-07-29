@@ -30,20 +30,33 @@
 
 ## 실행 방법
 
-**1. 그냥 열기 (권장)**
-
-`binary-converter/index.html` 을 더블클릭합니다. 서버도 인터넷도 필요 없습니다.
-
-**2. 로컬 서버로 열기**
-
-`http://` 주소로 열어야 하는 경우(일부 브라우저 보안 정책, 학생 기기에서 같은 와이파이로 접속 등)
-`binary-converter/서버_실행.bat` 을 더블클릭하면 됩니다.
+[Node.js](https://nodejs.org) 가 설치돼 있어야 합니다. **앱 폴더에서** 실행합니다.
 
 ```bash
-python -m http.server 8000 --directory binary-converter
+cd binary-converter
 ```
 
-접속 주소는 `http://localhost:8000` 이고, 종료는 실행 창에서 `Ctrl + C` 입니다.
+```bash
+npm install
+```
+
+```bash
+npm start
+```
+
+브라우저가 **http://localhost:8061** 으로 자동으로 열립니다.
+이 주소의 메인 페이지가 `binary-converter/index.html` 입니다. 종료는 `Ctrl + C` 입니다.
+
+배포용으로 묶으려면 `npm run build` 를 실행합니다. 결과물이 `binary-converter/dist/` 에 만들어지고,
+`npm run preview` 로 미리 볼 수 있습니다.
+
+> 패키지와 빌드 결과는 모두 `binary-converter/` 안에 만들어집니다.
+> 프로젝트 루트에는 아무것도 설치하지 않습니다.
+
+### npm 없이 열기
+
+현재 앱은 아직 단일 HTML 파일이라 `binary-converter/index.html` 을 **더블클릭해도 그대로 동작**합니다.
+정적 서버로만 띄우려면 `binary-converter/서버_실행.bat` 을 더블클릭하면 됩니다(파이썬 필요, 포트 8000).
 
 ## 폴더 구조
 
@@ -55,11 +68,17 @@ python -m http.server 8000 --directory binary-converter
 │   ├── [별책4] 고등학교 교육과정.pdf
 │   ├── 중학교 교육과정 성취기준.md
 │   └── 고등학교 교육과정성취기준.md
-└── binary-converter/
-    ├── index.html         # 앱 본체 (단일 파일)
-    ├── 서버_실행.bat       # 로컬 서버 실행용(선택)
-    └── CLAUDE.md          # 이 앱의 목적·기능·개발 상태
+└── binary-converter/       # ← 앱의 메인 저장 폴더 (설치·빌드가 전부 여기서)
+    ├── index.html          # 앱 본체 · 웹서버의 메인 페이지
+    ├── package.json        # npm 스크립트 (install / start / build)
+    ├── vite.config.js      # 빌드 설정 · 포트(8061)
+    ├── .npmrc              # 설치 위치 고정 (전역 설치 금지)
+    ├── 서버_실행.bat        # 파이썬 정적 서버(선택)
+    └── CLAUDE.md           # 이 앱의 목적·기능·개발 상태
 ```
+
+프로젝트 루트에는 `package.json` 이나 `node_modules` 를 두지 않습니다.
+npm 명령은 항상 앱 폴더 안에서 실행합니다.
 
 폴더마다 있는 `CLAUDE.md` 는 [Claude Code](https://claude.com/claude-code) 로 이어서 작업할 때
 맥락을 넘겨주기 위한 문서입니다. 사람이 읽어도 그 앱의 설계 의도를 파악할 수 있게 적어 두었습니다.

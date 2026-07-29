@@ -3,9 +3,9 @@
   "configurations": [
     {
       "name": "binary-converter",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8000", "--directory", "binary-converter"],
-      "port": 8000
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "binary-converter", "start"],
+      "port": 8061
     }
   ]
 }
